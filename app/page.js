@@ -1,31 +1,56 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useRef } from "react";
+import dynamic from "next/dynamic";
 import Sidebar from "./components/Sidebar";
-import Section from "./components/Section";
+
+const Section = dynamic(() => import("./components/Section"), {
+  ssr: true, // Preserve SSR for SEO and initial paint
+});
 
 export default function Home() {
   const [activeSection, setActiveSection] = useState("sec-hero");
+  const [isPlaying, setIsPlaying] = useState(false);
+  const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+  const audioRef = useRef(null);
+  const scrollRef = useRef(null);
+
+  const toggleSound = async () => {
+    if (!audioRef.current) return;
+    if (isPlaying) {
+      audioRef.current.pause();
+      setIsPlaying(false);
+    } else {
+      try {
+        await audioRef.current.play();
+        setIsPlaying(true);
+      } catch (error) {
+        console.error("Audio playback failed. Is public/audio/cinematic.mp3 missing?", error);
+        alert("Please add your music file to 'public/audio/cinematic.mp3' for this to work!");
+      }
+    }
+  };
+
 
   const sectionsData = [
     {
       id: "sec-hero",
+      type: "character",
       align: "center",
       subtitle: "THE WORLD DID NOT SEE IT COMING",
       title: "AEGIS",
       titleSpan: "PROTOCOL",
       bgClass: "bg-[radial-gradient(circle_at_center,#1a2035_0%,#030408_70%)]",
+      imagePath: "/images/01-hero.jpg",
     },
     {
-      id: "sec-world",
-      align: "left",
-      title: "A WORLD\nON THE EDGE",
-      desc: "Cities fall. Systems fail. From the shadows, a signal awakens. A new order rises.",
-      buttonText: "DISCOVER",
-      bgClass: "bg-[linear-gradient(to_right,#0a1128_0%,#030408_100%)]",
+      id: "sec-burn",
+      type: "interstitial",
+      title: "WORLD STARTS BURNING",
     },
     {
       id: "sec-pyron",
+      type: "character",
       align: "right",
       subtitle: "🔥",
       title: "PYRON",
@@ -33,9 +58,16 @@ export default function Home() {
       desc: "He burns corruption to protect the innocent.",
       buttonText: "VIEW PROFILE",
       bgClass: "bg-[linear-gradient(to_left,#4a1000_0%,#030408_80%)]",
+      imagePath: "/images/03-pyron.jpg",
+    },
+    {
+      id: "sec-storm",
+      type: "interstitial",
+      title: "STORM BEGINS",
     },
     {
       id: "sec-voltara",
+      type: "character",
       align: "left",
       subtitle: "⚡",
       title: "VOLTARA",
@@ -43,9 +75,16 @@ export default function Home() {
       desc: "She commands the heavens and the power within.",
       buttonText: "VIEW PROFILE",
       bgClass: "bg-[linear-gradient(to_right,#001f4d_0%,#030408_80%)]",
+      imagePath: "/images/04-voltara.jpg",
+    },
+    {
+      id: "sec-night",
+      type: "interstitial",
+      title: "NIGHT FALLS",
     },
     {
       id: "sec-nightshade",
+      type: "character",
       align: "right",
       subtitle: "🌙",
       title: "NIGHTSHADE",
@@ -53,9 +92,16 @@ export default function Home() {
       desc: "He moves unseen. He strikes without sound.",
       buttonText: "VIEW PROFILE",
       bgClass: "bg-[linear-gradient(to_left,#1a0033_0%,#030408_80%)]",
+      imagePath: "/images/05-nightshade.jpg",
+    },
+    {
+      id: "sec-hope",
+      type: "interstitial",
+      title: "AURORA RESTORES HOPE",
     },
     {
       id: "sec-aurora",
+      type: "character",
       align: "left",
       subtitle: "✧",
       title: "AURORA",
@@ -63,62 +109,77 @@ export default function Home() {
       desc: "She brings hope where darkness reigns.",
       buttonText: "VIEW PROFILE",
       bgClass: "bg-[linear-gradient(to_right,#33261a_0%,#030408_80%)]",
+      imagePath: "/images/06-aurora.jpg",
     },
     {
-      id: "sec-voidbringer",
-      align: "right",
-      subtitle: "❂",
-      title: "VOIDBRINGER",
-      titleSpan: "THE THREAT",
-      desc: "He seeks to unmake everything we know.",
-      buttonText: "VIEW PROFILE",
-      bgClass: "bg-[linear-gradient(to_left,#330000_0%,#030408_80%)]",
+      id: "sec-void",
+      type: "interstitial",
+      title: "VOID APPEARS",
     },
     {
-      id: "sec-convergence",
-      align: "left",
-      title: "CONVERGENCE",
-      titleSpan: "ASSEMBLE",
-      desc: "Different powers. One purpose. One last stand.",
-      bgClass: "bg-[linear-gradient(to_right,#1a2035_0%,#030408_100%)]",
+      id: "sec-unite",
+      type: "interstitial",
+      title: "HEROES UNITE",
     },
     {
-      id: "sec-finalbattle",
-      align: "right",
+      id: "sec-battle",
+      type: "character",
+      align: "center",
       title: "FINAL BATTLE",
-      titleSpan: "THE WAR",
       desc: "The fate of all rests on this moment.",
       bgClass: "bg-[linear-gradient(to_left,#2b112c_0%,#030408_100%)]",
+      imagePath: "/images/09-finalbattle.jpg",
+    },
+    {
+      id: "sec-silence",
+      type: "interstitial",
+      title: "SILENCE",
     },
     {
       id: "sec-aftermath",
-      align: "left",
+      type: "character",
+      align: "center",
       title: "AFTERMATH",
       titleSpan: "HOPE RESTORED",
       desc: "The world remains. Stronger. Safer. Together.",
       bgClass: "bg-[linear-gradient(to_right,#2a1a10_0%,#030408_100%)]",
+      imagePath: "/images/10-aftermath.jpg",
     }
   ];
 
   return (
     <div className="flex h-screen w-screen overflow-hidden bg-[#030408] text-white">
       {/* Sidebar - Fixed */}
-      <Sidebar activeSection={activeSection} />
+      <Sidebar 
+        activeSection={activeSection} 
+        isMobileMenuOpen={isMobileMenuOpen} 
+        setIsMobileMenuOpen={setIsMobileMenuOpen} 
+      />
 
       {/* Main Content - Scrollable */}
-      <main className="flex-grow h-full overflow-y-auto scroll-smooth relative no-scrollbar">
+      <main ref={scrollRef} className="flex-grow h-full overflow-y-auto scroll-smooth relative no-scrollbar">
         {/* Top Bar */}
-        <div className="fixed top-0 right-0 left-[200px] p-8 flex justify-end items-center gap-6 z-20 pointer-events-none">
-          <span className="pointer-events-auto text-[10px] tracking-[2px] uppercase text-gray-400 flex items-center gap-2">
-            SOUND ON 
+        <div className="fixed top-0 right-0 left-0 lg:left-[200px] p-6 lg:p-8 flex justify-end items-center gap-6 z-50 pointer-events-none">
+          <span 
+            onClick={toggleSound}
+            className="pointer-events-auto cursor-pointer hover:text-white transition-colors text-[10px] tracking-[2px] uppercase text-gray-400 flex items-center gap-2"
+          >
+            {isPlaying ? "SOUND ON" : "SOUND OFF"} 
             <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor">
-              <path d="M12 2L8 8H4V16H8L12 22V2M15 9.5V14.5M18 7.5V16.5M21 5.5V18.5" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
+              {isPlaying ? (
+                <path d="M12 2L8 8H4V16H8L12 22V2M15 9.5V14.5M18 7.5V16.5M21 5.5V18.5" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
+              ) : (
+                <path d="M12 2L8 8H4V16H8L12 22V2M22 2L2 22" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
+              )}
             </svg>
           </span>
-          <div className="pointer-events-auto flex flex-col gap-[4px] cursor-pointer">
-            <span className="block w-5 h-[1px] bg-white"></span>
-            <span className="block w-5 h-[1px] bg-white"></span>
-            <span className="block w-5 h-[1px] bg-white"></span>
+          <div 
+            onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
+            className="pointer-events-auto flex flex-col gap-[4px] cursor-pointer lg:hidden"
+          >
+            <span className="block w-6 h-[2px] bg-white"></span>
+            <span className="block w-6 h-[2px] bg-white"></span>
+            <span className="block w-6 h-[2px] bg-white"></span>
           </div>
         </div>
 
@@ -128,6 +189,7 @@ export default function Home() {
             key={data.id}
             {...data}
             setActiveSection={setActiveSection}
+            scrollRef={scrollRef}
           />
         ))}
 
@@ -159,6 +221,9 @@ export default function Home() {
           </div>
         </section>
       </main>
+
+      {/* Hidden Audio Element */}
+      <audio ref={audioRef} src="/audio/cinematic.mp3" loop />
     </div>
   );
 }

@@ -3,23 +3,40 @@
 import { motion } from "framer-motion";
 import { useState, useEffect } from "react";
 
-export default function Sidebar({ activeSection }) {
+export default function Sidebar({ activeSection, isMobileMenuOpen, setIsMobileMenuOpen }) {
   const sections = [
-    { id: "sec-hero", num: "01", title: "THE SIGNAL", subtitle: "Opening" },
-    { id: "sec-world", num: "02", title: "WORLD", subtitle: "Introduction" },
-    { id: "sec-pyron", num: "03", title: "PYRON", subtitle: "The Flame" },
-    { id: "sec-voltara", num: "04", title: "VOLTARA", subtitle: "The Storm" },
-    { id: "sec-nightshade", num: "05", title: "NIGHTSHADE", subtitle: "The Shadow" },
-    { id: "sec-aurora", num: "06", title: "AURORA", subtitle: "The Light" },
-    { id: "sec-voidbringer", num: "07", title: "VOIDBRINGER", subtitle: "The Threat" },
-    { id: "sec-convergence", num: "08", title: "CONVERGENCE", subtitle: "Assemble" },
-    { id: "sec-finalbattle", num: "09", title: "FINAL BATTLE", subtitle: "The War" },
-    { id: "sec-aftermath", num: "10", title: "AFTERMATH", subtitle: "Hope Restored" },
-    { id: "sec-initiative", num: "11", title: "AEGIS INITIATIVE", subtitle: "Join Us" },
+    { id: "sec-hero", num: "01", title: "AEGIS", subtitle: "Opening" },
+    { id: "sec-burn", type: "interstitial", title: "World Starts Burning" },
+    { id: "sec-pyron", num: "02", title: "PYRON", subtitle: "The Flame" },
+    { id: "sec-storm", type: "interstitial", title: "Storm Begins" },
+    { id: "sec-voltara", num: "03", title: "VOLTARA", subtitle: "The Storm" },
+    { id: "sec-night", type: "interstitial", title: "Night Falls" },
+    { id: "sec-nightshade", num: "04", title: "NIGHTSHADE", subtitle: "The Shadow" },
+    { id: "sec-hope", type: "interstitial", title: "Aurora Restores Hope" },
+    { id: "sec-aurora", num: "05", title: "AURORA", subtitle: "The Light" },
+    { id: "sec-void", type: "interstitial", title: "Void Appears" },
+    { id: "sec-unite", type: "interstitial", title: "Heroes Unite" },
+    { id: "sec-battle", num: "06", title: "FINAL BATTLE", subtitle: "The War" },
+    { id: "sec-silence", type: "interstitial", title: "Silence" },
+    { id: "sec-aftermath", num: "07", title: "AFTERMATH", subtitle: "Hope Restored" },
+    { id: "sec-initiative", num: "08", title: "AEGIS INITIATIVE", subtitle: "Join Us" },
   ];
 
   return (
-    <aside className="w-[200px] bg-[#05060a] border-r border-white/5 flex flex-col p-8 flex-shrink-0 relative z-10 h-full">
+    <>
+      {/* Mobile Overlay Backdrop */}
+      {isMobileMenuOpen && (
+        <div 
+          className="fixed inset-0 bg-black/80 z-30 lg:hidden"
+          onClick={() => setIsMobileMenuOpen(false)}
+        />
+      )}
+
+      <aside 
+        className={`bg-[#05060a] border-r border-white/5 flex flex-col p-8 flex-shrink-0 h-full z-40 transition-transform duration-300 
+          w-[250px] lg:w-[200px] 
+          ${isMobileMenuOpen ? "fixed inset-y-0 left-0 translate-x-0" : "fixed -translate-x-full lg:relative lg:translate-x-0"}`}
+      >
       <div className="mb-12 flex items-center gap-2">
         <svg className="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="2">
           <path d="M12 2L2 22h20L12 2z" />
@@ -39,13 +56,18 @@ export default function Sidebar({ activeSection }) {
           <a
             key={sec.id}
             href={`#${sec.id}`}
+            onClick={() => setIsMobileMenuOpen(false)}
             className={`flex flex-col relative pl-6 transition-colors duration-300 ${
+              sec.type === 'interstitial' ? 'py-1' : ''
+            } ${
               activeSection === sec.id ? "text-white" : "text-gray-500 hover:text-gray-300"
             }`}
           >
             {/* Dot */}
             <div
-              className={`absolute left-[1px] top-1.5 w-[5px] h-[5px] rounded-full transform -translate-x-1/2 transition-all duration-300 ${
+              className={`absolute left-[1px] transform -translate-x-1/2 transition-all duration-300 ${
+                sec.type === 'interstitial' ? 'w-[3px] h-[3px] top-2' : 'w-[5px] h-[5px] top-1.5'
+              } rounded-full ${
                 activeSection === sec.id ? "bg-red-500 shadow-[0_0_10px_red]" : "bg-gray-500"
               }`}
             />
@@ -53,14 +75,22 @@ export default function Sidebar({ activeSection }) {
             {activeSection === sec.id && (
               <motion.div 
                 layoutId="activeDot"
-                className="absolute left-[1px] top-1.5 w-[5px] h-[5px] rounded-full bg-red-500 shadow-[0_0_10px_red] transform -translate-x-1/2"
+                className={`absolute left-[1px] transform -translate-x-1/2 rounded-full bg-red-500 shadow-[0_0_10px_red] ${
+                  sec.type === 'interstitial' ? 'w-[3px] h-[3px] top-2' : 'w-[5px] h-[5px] top-1.5'
+                }`}
                 transition={{ type: "spring", stiffness: 300, damping: 30 }}
               />
             )}
 
-            <div className="text-[10px] font-bold tracking-wider mb-1">{sec.num}</div>
-            <div className="text-xs font-bold tracking-[1.5px] uppercase">{sec.title}</div>
-            <div className="text-[10px] font-normal text-gray-500">{sec.subtitle}</div>
+            {sec.type !== 'interstitial' ? (
+              <>
+                <div className="text-[10px] font-bold tracking-wider mb-1">{sec.num}</div>
+                <div className="text-xs font-bold tracking-[1.5px] uppercase">{sec.title}</div>
+                <div className="text-[10px] font-normal text-gray-500">{sec.subtitle}</div>
+              </>
+            ) : (
+              <div className="text-[8px] font-bold tracking-[2px] uppercase opacity-50">{sec.title}</div>
+            )}
           </a>
         ))}
       </div>
@@ -70,6 +100,7 @@ export default function Sidebar({ activeSection }) {
         <span className="cursor-pointer hover:text-white transition-colors">TW</span>
         <span className="cursor-pointer hover:text-white transition-colors">YT</span>
       </div>
-    </aside>
+      </aside>
+    </>
   );
 }
